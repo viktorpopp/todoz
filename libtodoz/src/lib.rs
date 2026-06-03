@@ -42,6 +42,8 @@ impl Connection {
             (),
         )?;
 
+        db.pragma_update(None, "locking_mode", "EXCLUSIVE")?;
+
         Ok(Self { db })
     }
 }

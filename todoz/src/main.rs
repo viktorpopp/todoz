@@ -3,10 +3,10 @@ use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use ratatui::{
     DefaultTerminal, Frame,
     buffer::Buffer,
-    layout::Rect,
-    style::Stylize,
+    layout::{self, Constraint, Layout, Rect},
+    style::{Style, Stylize},
     text::Line,
-    widgets::{Block, Paragraph, Widget},
+    widgets::{Block, Borders, Paragraph, Widget},
 };
 use std::io;
 
@@ -59,13 +59,23 @@ impl App {
 
 impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
-        let block = Block::bordered()
-            .title(Line::from(" Todoz ".bold()).centered())
-            .title_bottom(Line::from(vec![" Quit ".into(), "<Q> ".blue().bold()]).centered());
-        Paragraph::new("Not implemented yet")
-            .centered()
-            .block(block)
-            .render(area, buf);
+        let bold_border = Style::default().add_modifier(ratatui::style::Modifier::BOLD);
+
+        let block = Block::bordered().border_style(bold_border).title(" Todoz ");
+
+        let inner = block.inner(area);
+        block.render(area, buf);
+
+        let layout = Layout::horizontal([Constraint::Percentage(25), Constraint::Percentage(75)]);
+        let [left_area, right_area] = layout.areas(inner);
+
+        // contruct the left area (the lists panel)
+        let lists_panel = Block::bordered().title(" Lists ").border_style(bold_border);
+        lists_panel.render(left_area, buf);
+
+        // contruct the right area (the tasks panel)
+        let tasks_panel = Block::bordered().title(" Tasks ").border_style(bold_border);
+        tasks_panel.render(right_area, buf);
     }
 }
 
